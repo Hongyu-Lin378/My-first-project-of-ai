@@ -10,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-@RequestMapping("/api/traval")
+@RequestMapping("/api/travel")
 @RestController
 @RequiredArgsConstructor
 public class TravalController {
@@ -29,8 +29,8 @@ public class TravalController {
         TravelRecommendVo travelRecommendVo = travelService.recommend(travelRequestDTO.getCity(), travelRequestDTO.getDays(), travelRequestDTO.getBudget());
         return Result.ok(travelRecommendVo);
     }
-    @PostMapping("/chat",produces="text/event-stream")
+    @PostMapping(value="/chat",produces="text/event-stream")
     public SseEmitter chat(@Valid @RequestBody ChatRequestDTO chatRequestDTO) {
-        return null;
-    }
+        return travelService.chat(chatRequestDTO.getMessage());
+        }
 }

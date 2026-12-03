@@ -4,4 +4,4 @@ server:
 llm:
   base-url: https://ws-g4obb78jptea0wjn.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
   model: qwen4-max
-  api-key: sk-ws-H.YRLLXDL.aVY3.MEUCIGUq6z9Uqmde-sgxZGna6nLgENVMSruDB7hg7cULdUGZAiEAo7hVKqrceH09ZCkKz09vgSCsg_eA5Fww_ZcH8Y4vA-w
+  api-key:

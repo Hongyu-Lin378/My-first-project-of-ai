@@ -1,12 +1,16 @@
 package com.example.travejava.service;
 
 import com.example.travejava.utils.LLMutils;
+import com.example.travejava.vo.StreamChunkVO;
+import com.example.travejava.vo.StreamDoneVO;
 import com.example.travejava.vo.TravelRecommendVo;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.util.function.Consumer;
 
 
 @Service
@@ -145,7 +149,33 @@ public class TravelService {
         SseEmitter emitter = new SseEmitter(180000L);
         //发送的处理逻辑
         new Thread(() -> {
-            String systemPrompt
-        })
+          try{
+              String systemPrompt = "你是一个友好的旅游助手，请用中文回答用户关于旅游的问题。";
+              Consumer<String> callback = (String content) -> {
+                  try {
+
+                      String json = objectMapper.writeValueAsString(StreamChunkVO.of(content));
+                      emitter.send(SseEmitter.event().data(json));
+                  } catch (Exception e) {
+                      System.out.println("发送信息失败"+e.getMessage());
+                  }
+              };
+              llmUtils.chatStream(systemPrompt, message, callback);
+              //发送完成
+             String doneJson = objectMapper.writeValueAsString(StreamDoneVO.of());
+             emitter.send(SseEmitter.event().data(doneJson));
+             emitter.complete();
+          }catch (Exception e){
+             try{
+                 String errorJson = objectMapper.writeValueAsString(StreamChunkVO.of(e.getMessage()));
+                 emitter.send(SseEmitter.event().data(errorJson));
+             }catch (Exception e1){
+                 System.out.println("发送信息失败"+e1.getMessage());
+             }
+             emitter.completeWithError(e);
+          }
+        }).start();
+
+        return emitter;
     }
 }
